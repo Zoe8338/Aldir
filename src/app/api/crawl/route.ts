@@ -12,6 +12,7 @@ export async function POST(req: NextRequest) {
   let body: {
     countries?: string[];
     brands?: string[];
+    all?: boolean;
     alerts?: boolean;
     leaflets?: boolean;
   } = {};

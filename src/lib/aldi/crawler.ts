@@ -9,6 +9,7 @@ export type CrawlOptions = {
   countries?: string[];
   brands?: string[];
   source?: string;
+  all?: boolean;
 };
 
 export type CrawlSummary = {
@@ -247,14 +248,17 @@ export async function runCrawl(opts: CrawlOptions = {}): Promise<CrawlSummary> {
   let items = 0;
 
   const countriesToCrawl = COUNTRIES.filter((c) => c.enabled && (!opts.countries || opts.countries.map((x) => x.toUpperCase()).includes(c.code)));
-  const brandSlugs = opts.brands?.length
-    ? new Set(BRANDS.filter((b) => opts.brands!.includes(b.family) || opts.brands!.includes(b.slug)).map((b) => b.slug))
-    : null;
+  // default scope: the middle aisle — only ALDI's own non-food brands
+  // (BRANDS). opts.brands narrows it; opts.all opts out of the filter.
+  const brandSlugs = opts.all
+    ? null
+    : opts.brands?.length
+      ? new Set(BRANDS.filter((b) => opts.brands!.includes(b.family) || opts.brands!.includes(b.slug)).map((b) => b.slug))
+      : new Set(BRANDS.map((b) => b.slug));
 
   for (const cc of countriesToCrawl) {
     try {
       let countryItems: AldiItem[] = await crawlCountry(cc);
-      // ALDI catalogs include national brands — a --brands run keeps own brands only
       if (brandSlugs) countryItems = countryItems.filter((it) => it.brandSlug && brandSlugs.has(it.brandSlug));
       items += countryItems.length;
       for (const item of countryItems) {

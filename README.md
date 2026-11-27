@@ -1,10 +1,10 @@
-# Aldir — ALDI EU price tracker
+# Aldir — ALDI EU middle aisle price tracker
 
-A ParkPrice-style tracker for ALDI's full assortment across Europe, with a soft
-spot for the **own brands**: **Choceur, Milsani, Lacura, Ambiano, Gardenline,
-Workzone, Crofton, Gut Drei Eichen, Goldähren, Moser Roth, Nur Natur,
-Wonnemeyer, Aktiv Energy, Adventuridge, Home Creation, Trader Joe's,
-Gourmet Finest Cuisine** and dozens more (see `src/lib/aldi/catalog.ts`).
+A ParkPrice-style tracker for **ALDI's middle aisle** across Europe — the
+non-food own brands: **Ambiano, Gardenline, Workzone, Ferrex, Crofton,
+Topcraft, Easyhome, Lacura, Toylino, Activ Energy, Adventuridge, Home
+Creation, All Seasons, Power Force, Maginon, Casalux, Silverstone…  and dozens
+more (see `BRANDS` in `src/lib/aldi/catalog.ts`).
 
 It crawls the public online shops of **ALDI SÜD Germany** and **ALDI Nord**
 (Germany, Spain, France, Netherlands, Belgium, Portugal, Poland, Luxembourg),
@@ -33,15 +33,28 @@ shops.
   refresh at container start; notification evaluation + delivery after every
   crawl, offer notifications after every offers fetch
 
-## Full-catalog crawl
+## Middle-aisle scope
 
-Unlike a brand-keyword crawler, Aldir stores **every product in the catalog**
-of each shop (600–3,900 items per country). Own brands are an attribute
-(`brandName`/`brandSlug`), the UI's brand families are a filter on top, and
-nothing is missed because a search query didn't match. Cross-country identity
-comes from ALDI Nord's shared KV article numbers, so the same product can be
-compared between the seven Nord countries; ALDI SÜD has its own 18-digit SKU
-space. `--brands=choceur,milsani` narrows a crawl to own-brand families.
+Like Lidlr (which tracks Lidl's Parkside/Esmara/Crivit), Aldir indexes **only
+ALDI's own non-food brands** — the middle aisle: tools, kitchenware, garden,
+appliances, electronics, clothing, sports, toys. The tracked brand set lives in
+`BRANDS` (`src/lib/aldi/catalog.ts`); every crawl filters fetched catalog items
+against it, so food own brands (Choceur, Milsani, …) and national brands are
+never stored. Pass `--all` to a crawl to index the full assortment instead, or
+`--brands=workzone,gardenline` to narrow to specific families.
+
+Weekly middle-aisle items are often **not** in a shop's standing catalog, so
+each crawl also merges the week's offer feed into the product set: ALDI Nord's
+`/api/offer/<locale>/current` hits and ALDI SÜD's `promotionKey=<date>` feed
+(Berlin-local date). A middle-aisle product enters the index when its week
+starts; next-week items appear via the offers/leaflets pass. Cross-country
+identity comes from ALDI Nord's shared objectIDs/KV article numbers, so the
+same product can be compared between the seven Nord countries; ALDI SÜD has
+its own 18-digit SKU space.
+
+Coverage is **9 EU shops**: ALDI SÜD Germany and ALDI Nord in DE (north), ES,
+FR, NL, BE, PT, PL, LU. Other ALDI SÜD markets (AT, CH, IT, SI, CZ, HU) and
+UK/IE/DK were verified to expose no public product API and are not crawled.
 
 ## Currency comparison
 
@@ -87,12 +100,12 @@ stops the built-in scheduler.
 
 | Command | What it does |
 | --- | --- |
-| `npm run crawl -- --countries=DE,DE-N,ES` | Crawl named countries' **full catalogs**, upsert products/prices. Add `--brands=choceur,milsani` to keep own brands only, `--notify` to also evaluate + send notifications, `--leaflets` to include the weekly-offers pass, `--no-images` to skip image archiving. |
+| `npm run crawl -- --countries=DE,DE-N,ES` | Crawl named countries, upsert products/prices. **Default scope: middle aisle only** (the `BRANDS` set). `--brands=workzone,gardenline` narrows to families, `--all` indexes the full assortment, `--notify` also evaluates + sends notifications, `--leaflets` includes the weekly-offers pass, `--no-images` skips image archiving. |
 | `npm run refresh -- --countries=DE,DE-N,ES --leaflets` | One command: crawl + offers + notifications. Flags go to the crawl. |
 | `npm run repair` | **Check every product and fix what's missing:** reports stale rows, then backfills missing English titles and missing image archives in one pass. `-- --limit=500` caps per-phase count, `-- --prune` additionally **deletes** stale products (dry report by default); repeat runs drain the rest — everything is idempotent. |
 | `npm run translate -- --limit=200` | Backfill English titles only (`-- --dry-run` previews). Also used by `refresh`/`repair`. |
 | `npm run reconcile -- --limit=400` | **Translation double-check** (also runs automatically every 24 h): re-translates a rotating batch through the provider chain and fixes stored titles/descriptions that are empty, untranslated, or stale. `-- --dry-run` previews, `-- --limit` caps the batch. |
-| `npm run prune` | List products not seen in any crawl for 90 days (`-- --days=60` to change; ALDI rotates seasonal items out). `-- --apply` deletes them **and** their listings/snapshots/trackings. Products still tracked by a user are never deleted. Dry run by default. |
+| `npm run prune` | List products **outside the tracked middle-aisle brand set** (stale food/national-brand rows after a scope change). `-- --apply` deletes them **and** their listings/snapshots/trackings. Products still tracked by a user are never deleted. Dry run by default. |
 | `npm run images -- --max=400` | Image-archive pass only: copies product images into `data/images/` (sha256-deduped) and switches the app to serve them from `/api/images/...`. Runs automatically after crawls; `-- --max` caps products per run. |
 | `npm run leaflets -- --countries=ES,DE` | Fetch the current + next weekly offers per country (no PDFs — ALDI doesn't publish a flyer API). |
 | `npm run icons` | Regenerate the PWA icons (`public/icon-*.png`). |
@@ -223,8 +236,9 @@ npm run dev          # http://localhost:3000
 Seed the database:
 
 ```bash
-npm run crawl -- --countries=DE,ES          # full catalogs
-npm run crawl -- --countries=DE --brands=choceur,milsani   # own brands only
+npm run crawl -- --countries=DE,ES          # middle aisle only (default)
+npm run crawl -- --all                       # full assortment incl. food
+npm run crawl -- --countries=DE --brands=workzone,ferrex   # one family, one shop
 npm run leaflets -- --countries=ES          # current + next weekly offers
 ```
 

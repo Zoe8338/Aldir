@@ -11,8 +11,10 @@ const args = Object.fromEntries(
 
 const countries = args.countries ? String(args.countries).split(",") : undefined;
 const brands = args.brands ? String(args.brands).split(",") : undefined;
+// default: middle aisle only (BRANDS); pass --all to index the full assortment
+const all = !!args.all;
 
-const summary = await runCrawl({ countries, brands, source: "cli" });
+const summary = await runCrawl({ countries, brands, all, source: "cli" });
 console.log("CRAWL SUMMARY", summary);
 if (args.notify) {
   const notifications = await evaluateTrackings();

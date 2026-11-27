@@ -30,11 +30,11 @@ export default async function Home() {
           ALDI prices across Europe — <span style={{ color: "var(--yellow)" }}>tracked.</span>
         </h1>
         <p>
-          Aldir crawls the full online assortment of ALDI SÜD Germany and ALDI Nord (Spain, France, Netherlands,
-          Belgium, Portugal, Poland, Luxembourg) — every own brand included: Choceur, Milsani, Lacura, Ambiano,
-          Gardenline, Workzone, Gut Drei Eichen and dozens more. Compare per-country prices, browse current weekly
-          offers and new arrivals, and get notified when a tracked product gets cheaper, comes back in stock, or
-          goes on sale.
+          Aldir tracks the <span style={{ color: "var(--yellow)" }}>middle aisle</span> of ALDI SÜD Germany and ALDI Nord (Spain, France, Netherlands,
+          Belgium, Portugal, Poland, Luxembourg) — the non-food own brands: Ambiano, Gardenline, Workzone,
+          Ferrex, Crofton, Topcraft, Lacura, Toylino and dozens more. Compare per-country prices, browse current
+          weekly offers and new arrivals, and get notified when a tracked product gets cheaper, comes back in
+          stock, or goes on sale.
         </p>
       </div>
 

@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Weekly deals & promotions — Aldir",
   description:
-    "All current weekly in-store offers for ALDI own brands across EU countries: Choceur, Milsani, Lacura, Ambiano, Gardenline, Workzone and more — with prices in EUR. Browse this week's offers and next week's announced deals.",
+    "All current weekly in-store offers for ALDI's middle-aisle own brands across EU countries: Ambiano, Gardenline, Workzone, Ferrex, Crofton, Lacura and more — with prices in EUR. Browse this week's offers and next week's announced deals.",
 };
 
 const MAX_SCAN = 3000;
@@ -212,7 +212,7 @@ export default async function Deals({ searchParams }: { searchParams: Promise<Sp
           <FilterButton active={activeFilters} hidden={{ week }} resetParams={["sortcol", "sortdir", "view", "ps", "week"]}>
             <label className="field">
               <span>Product (code, brand or name)</span>
-              <input type="text" name="q" defaultValue={q || ""} placeholder="e.g. 997600 or choceur chocolate" />
+              <input type="text" name="q" defaultValue={q || ""} placeholder="e.g. 997600 or ambiano kettle" />
             </label>
             <label className="field">
               <span>Brand (multiple)</span>

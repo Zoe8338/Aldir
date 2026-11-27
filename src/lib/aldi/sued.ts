@@ -96,6 +96,11 @@ export async function suedCatalog(signal?: AbortSignal): Promise<SuedProduct[]> 
   return out;
 }
 
+// Berlin-local YYYY-MM-DD — SÜD weekly offers are keyed by this day
+export function berlinDay(d = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(d);
+}
+
 // current week's promotional products (SÜD weekly offers are per-day keyed)
 export async function suedPromotions(day: string, signal?: AbortSignal): Promise<SuedProduct[]> {
   const { products } = await suedSearch({ offset: 0, promotionKey: day, signal });

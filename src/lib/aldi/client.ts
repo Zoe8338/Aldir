@@ -1,7 +1,7 @@
 // unified item model + per-country catalog fetching
 import { COUNTRIES, slugifyBrand, type CountryConfig } from "./catalog.ts";
 import { nordCatalog, nordOffers, type NordHit } from "./nord.ts";
-import { suedCatalog, suedImageUrl, suedPromotions, type SuedProduct } from "./sued.ts";
+import { berlinDay, suedCatalog, suedImageUrl, suedPromotions, type SuedProduct } from "./sued.ts";
 
 export type AldiItem = {
   erpNumber: string;
@@ -118,14 +118,29 @@ export function suedItem(prod: SuedProduct, cc: CountryConfig): AldiItem | null 
   };
 }
 
-// full-catalog crawl of one shop (ALDI catalogs are small: 600-3900 products)
+// crawl of one shop. Süd merges the standing catalog with this week's
+// promotion feed (keyed by Berlin-local date) because middle-aisle weekly
+// items are often absent from the standing catalog.
 export async function crawlCountry(cc: CountryConfig, signal?: AbortSignal): Promise<AldiItem[]> {
   if (cc.source === "sued") {
-    const products = await suedCatalog(signal);
-    return products.map((p) => suedItem(p, cc)).filter((x): x is AldiItem => !!x);
+    const [catalog, promo] = await Promise.all([suedCatalog(signal), suedPromotions(berlinDay(), signal).catch(() => [])]);
+    const bySku = new Map<string, SuedProduct>();
+    for (const p of [...promo, ...catalog]) {
+      if (p?.sku) bySku.set(p.sku, p);
+    }
+    return [...bySku.values()].map((p) => suedItem(p, cc)).filter((x): x is AldiItem => !!x);
   }
-  const hits = await nordCatalog(cc, signal);
-  return hits.map((h) => nordItem(h, cc)).filter((x): x is AldiItem => !!x);
+  const [catalog, offers] = await Promise.all([
+    nordCatalog(cc, signal),
+    nordOffers(cc, "current", signal).catch(() => null),
+  ]);
+  // merge this week's offer hits so middle-aisle items that only exist as
+  // weekly offers (ferrex, easyhome…) are tracked before the catalog lists them
+  const byId = new Map<string, NordHit>();
+  for (const h of [...Object.values(offers?.algoliaDataMap ?? {}), ...catalog]) {
+    if (h?.objectID) byId.set(h.objectID, h);
+  }
+  return [...byId.values()].map((h) => nordItem(h, cc)).filter((x): x is AldiItem => !!x);
 }
 
 export { nordOffers, suedPromotions };

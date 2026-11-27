@@ -10,18 +10,19 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: {
-    default: "Aldir — ALDI EU price tracker (Choceur, Milsani, Lacura, Ambiano…)",
+    default: "Aldir — ALDI EU middle aisle price tracker (Ambiano, Gardenline, Workzone…)",
     template: "%s",
   },
   description:
-    "Track prices, new items and weekly in-store deals for ALDI own brands — Choceur, Milsani, Lacura, Ambiano, Gardenline, Workzone and more — across every EU ALDI online shop (ALDI Süd Germany and ALDI Nord in seven countries) with EUR-converted prices and offers alerts.",
+    "Track prices, new items and weekly in-store deals for ALDI's middle-aisle own brands — Ambiano, Gardenline, Workzone, Ferrex, Crofton, Lacura and more — across every EU ALDI online shop (ALDI Süd Germany and ALDI Nord in seven countries) with EUR-converted prices and offers alerts.",
   keywords: [
     "aldi price tracker",
     "aldi sud price tracker",
     "aldi nord price tracker",
     "aldi deals",
     "aldi weekly offers",
-    "choceur price history",
+    "workzone price history",
+    "ferrex price history",
     "lacura catalog",
     "aldi eu price comparison",
   ],
