@@ -71,7 +71,7 @@ docker compose up -d --build
 ```
 
 That's it: builds the image, syncs the SQLite schema, starts the app on
-http://localhost:3000 with the built-in scheduler running (boot crawl pass,
+http://localhost:3001 with the built-in scheduler running (boot crawl pass,
 then daily 02:00-local crawls per country), and keeps the database in the
 `aldir-data` volume (survives rebuilds and restarts).
 
@@ -230,7 +230,7 @@ nothing breaks. Models persist in the `lt-models` volume.
 ```bash
 npm install
 npm run db:push      # create dev.db from the Prisma schema
-npm run dev          # http://localhost:3000
+npm run dev          # http://localhost:3001
 ```
 
 Seed the database:
@@ -245,7 +245,7 @@ npm run leaflets -- --countries=ES          # current + next weekly offers
 Trigger programmatically:
 
 ```bash
-curl -X POST http://localhost:3000/api/crawl \
+curl -X POST http://localhost:3001/api/crawl \
   -H 'content-type: application/json' \
   -H 'x-crawl-secret: YOUR_SECRET' \
   -d '{"countries":["ES"],"leaflets":true}'
@@ -305,7 +305,7 @@ Without Docker Compose (e.g. on a NAS or single Docker host):
 
 ```bash
 docker build -t aldir .
-docker run -d --name aldir -p 3000:3000 -v aldir-data:/app/data --restart unless-stopped aldir
+docker run -d --name aldir -p 3001:3001 -v aldir-data:/app/data --restart unless-stopped aldir
 ```
 
 ## Tracking & notifications

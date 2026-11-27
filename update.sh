@@ -16,4 +16,4 @@ docker compose up -d --build
 echo "==> pruning old images..."
 docker image prune -f
 
-echo "==> done. Aldir is live: http://localhost:3000"
+echo "==> done. Aldir is live: http://localhost:3001"

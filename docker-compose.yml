@@ -1,6 +1,6 @@
 # One-command on-prem deploy:  docker compose up -d --build
 # Server-side update later:    ./update.sh
-# Then open http://localhost:3000
+# Then open http://localhost:3001
 services:
   aldir:
     build: .
@@ -9,7 +9,9 @@ services:
     depends_on:
       - libretranslate
     ports:
-      - "3000:3000"
+      - "${PORT:-3001}:3001"
+    environment:
+      PORT: "${PORT:-3001}"
     volumes:
       - aldir-data:/app/data
     environment:
@@ -44,7 +46,7 @@ services:
       MAIL_FROM: "${MAIL_FROM:-}"
       RESEND_API_KEY: "${RESEND_API_KEY:-}"
       ALERT_FROM_EMAIL: "${ALERT_FROM_EMAIL:-}"
-      SITE_URL: "${SITE_URL:-http://localhost:3000}"
+      SITE_URL: "${SITE_URL:-http://localhost:3001}"
       # Protects POST /api/crawl and POST /api/leaflets when set:
       CRAWL_SECRET: "${CRAWL_SECRET:-}"
       # Admin dashboard (/admin): comma-separated emails allowed to use it.

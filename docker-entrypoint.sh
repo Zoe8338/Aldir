@@ -14,4 +14,4 @@ else
   npx prisma db push --skip-generate --accept-data-loss
 fi
 
-exec npx next start -H 0.0.0.0 -p 3000
+exec npx next start -H 0.0.0.0 -p "${PORT:-3001}"

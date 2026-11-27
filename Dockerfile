@@ -1,6 +1,6 @@
 # Aldir — single-file on-prem deployment
 # Build: docker build -t aldir .
-# Run:   docker run -d -p 3000:3000 -v aldir-data:/app/data aldir
+# Run:   docker run -d -p 3001:3001 -v aldir-data:/app/data aldir
 FROM node:22-alpine
 
 WORKDIR /app
@@ -20,5 +20,5 @@ COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh && addgroup -S aldir && adduser -S aldir -G aldir && mkdir -p /app/data && chown -R aldir:aldir /app
 USER aldir
 
-EXPOSE 3000
+EXPOSE 3001
 ENTRYPOINT ["docker-entrypoint.sh"]
