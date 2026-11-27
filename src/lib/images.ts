@@ -76,6 +76,18 @@ export function readStoredImage(name: string): { body: Uint8Array; type: string 
   }
 }
 
+// storedImages keeps null placeholders at failed positions so local[i] stays
+// aligned with remote[i] in productImageSrcs
+function parseStoredImages(raw: string | null | undefined): (string | null)[] {
+  if (!raw) return [];
+  try {
+    const v = JSON.parse(raw);
+    return Array.isArray(v) ? v.map((x) => (typeof x === "string" ? x : null)) : [];
+  } catch {
+    return [];
+  }
+}
+
 function parseJsonList(raw: string | null | undefined): string[] {
   if (!raw) return [];
   try {
@@ -94,7 +106,7 @@ export function productImageSrcs(p: {
   storedImages?: string | null;
 }): string[] {
   const remote = [...new Set([p.imageUrl ?? null, ...parseJsonList(p.images)].filter((x): x is string => !!x))].slice(0, 4);
-  const local = parseJsonList(p.storedImages);
+  const local = parseStoredImages(p.storedImages);
   return remote.map((u, i) =>
     local[i] ? `/api/images/${local[i]}` : `/api/img?u=${encodeURIComponent(u)}`,
   );
@@ -117,14 +129,14 @@ export async function fetchImages(
   let errors = 0;
   for (const p of products) {
     const urls = [...new Set([p.imageUrl, ...parseJsonList(p.images)].filter((x): x is string => !!x))].slice(0, 4);
-    const files: string[] = [];
+    const files: (string | null)[] = [];
     for (const u of urls) {
       const f = await archiveImage(u);
-      if (f) files.push(f);
-      else errors++;
+      files.push(f);
+      if (!f) errors++;
       await sleep(150);
     }
-    const data = files.length ? JSON.stringify(files) : "";
+    const data = files.some((f) => f) ? JSON.stringify(files) : "";
     try {
       await prisma.product.update({ where: { erpNumber: p.erpNumber }, data: { storedImages: data } });
     } catch {
