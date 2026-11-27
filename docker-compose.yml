@@ -10,11 +10,10 @@ services:
       - libretranslate
     ports:
       - "${PORT:-3001}:3001"
-    environment:
-      PORT: "${PORT:-3001}"
     volumes:
       - aldir-data:/app/data
     environment:
+      PORT: "${PORT:-3001}"
       DATABASE_URL: file:/app/data/aldir.db
       # Weekly full crawl + daily tracking evaluation run inside the container by default.
       # Set to "1" to disable the scheduler and drive crawls yourself.
