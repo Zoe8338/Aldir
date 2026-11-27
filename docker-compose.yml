@@ -1,0 +1,81 @@
+# One-command on-prem deploy:  docker compose up -d --build
+# Server-side update later:    ./update.sh
+# Then open http://localhost:3000
+services:
+  aldir:
+    build: .
+    container_name: aldir
+    restart: unless-stopped
+    depends_on:
+      - libretranslate
+    ports:
+      - "3000:3000"
+    volumes:
+      - aldir-data:/app/data
+    environment:
+      DATABASE_URL: file:/app/data/aldir.db
+      # Weekly full crawl + daily tracking evaluation run inside the container by default.
+      # Set to "1" to disable the scheduler and drive crawls yourself.
+      SCHEDULER_DISABLED: ""
+      # Auto-translate titles + descriptions (default target English).
+      # Chain: Mistral AI first when MISTRAL_API_KEY is set (best quality),
+      # then the bundled LibreTranslate sidecar — local, no rate limits —
+      # finishes whatever Mistral refuses. Set both empty to disable
+      # translation entirely.
+      AUTO_TRANSLATE: "${AUTO_TRANSLATE:-1}"
+      TRANSLATE_TARGET: "${TRANSLATE_TARGET:-en}"
+      LIBRETRANSLATE_URL: "${LIBRETRANSLATE_URL-http://libretranslate:5000}"
+      LIBRETRANSLATE_API_KEY: "${LIBRETRANSLATE_API_KEY:-}"
+      MISTRAL_API_KEY: "${MISTRAL_API_KEY:-}"
+      MISTRAL_MODEL: "${MISTRAL_MODEL:-mistral-small-latest}"
+      # 24 h double-check pass: re-translates a rotating batch through the
+      # provider chain and fixes stored values that don't match.
+      RECONCILE_LIMIT: "${RECONCILE_LIMIT:-}"
+      # Session signing secret. Leave empty to auto-generate and persist one
+      # in the data volume, or set your own random string.
+      AUTH_SECRET: "${AUTH_SECRET:-}"
+      # Email for login codes + notifications: set SMTP_* (your own mail server)
+      # or RESEND_API_KEY (resend.com). With neither, codes are shown in the UI.
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_SECURE: "${SMTP_SECURE:-}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASS: "${SMTP_PASS:-}"
+      MAIL_FROM: "${MAIL_FROM:-}"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      ALERT_FROM_EMAIL: "${ALERT_FROM_EMAIL:-}"
+      SITE_URL: "${SITE_URL:-http://localhost:3000}"
+      # Protects POST /api/crawl and POST /api/leaflets when set:
+      CRAWL_SECRET: "${CRAWL_SECRET:-}"
+      # Admin dashboard (/admin): comma-separated emails allowed to use it.
+      # Empty = dashboard disabled (its route returns 404 to everyone).
+      ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
+
+
+  # The only translation engine — all on your own box, no external requests,
+  # no rate limits. First start downloads the language models (~5 min,
+  # ~2 GB disk); they persist in the lt-models volume. RAM can be trimmed by
+  # listing fewer languages in LIBRETRANSLATE_LANGS.
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    container_name: aldir-translate
+    restart: unless-stopped
+    # the image's non-root user can't chown a freshly created named volume
+    # (PermissionError on .../argos-translate/packages) — run as root; the
+    # service has no published ports, so it stays internal to the compose net
+    user: "0:0"
+    environment:
+      LT_DISABLE_WEB_UI: "true"
+      LT_UPDATE_MODELS: "false"
+      # gunicorn workers — defaults to 4; raise (e.g. LIBRETRANSLATE_WORKERS=8)
+      # only if the host has more idle cores for it to use
+      WEB_WORKERS: "${LIBRETRANSLATE_WORKERS:-4}"
+      # limit loaded models (RAM); extend via LIBRETRANSLATE_LANGS in .env,
+      # e.g. add hr,sl,el,lt,lv,et if you track those shops heavily
+      LT_LOAD_ONLY: "${LIBRETRANSLATE_LANGS:-en,de,fr,nl,it,es,pt,pl,cs,sk,hu,ro,bg,fi,sv,da}"
+    volumes:
+      - lt-models:/home/libretranslate/.local/share/argos-translate
+
+volumes:
+  aldir-data:
+  lt-models:
